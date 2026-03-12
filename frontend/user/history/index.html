@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>User History | Hand Gesture PC Control</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <style>
+    :root{--bg:#0b1220;--panel:#111a2e;--text:#eaf1ff;--muted:#9eb0d1;--line:#223358;--accent:#4f8cff;--danger:#ef4444}
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Segoe UI,Arial,sans-serif;background:#0b1220;color:var(--text)}
+    .layout{display:grid;grid-template-columns:240px 1fr;min-height:100vh}
+    .side{background:#0f1830;border-right:1px solid var(--line);padding:16px}
+    .logo{display:flex;align-items:center;gap:10px;margin:4px 8px 18px;color:var(--text);text-decoration:none;font-weight:700}
+    .logo-badge{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,var(--accent),#34d399);font-size:.86rem;font-weight:800}
+    .nav a{display:flex;width:100%;margin:8px 0;padding:10px 12px;border-radius:10px;text-decoration:none;color:var(--text);background:#111a2e;border:1px solid var(--line);text-align:left;cursor:pointer;align-items:center;gap:10px;transition:.18s}
+    .nav a:hover,.nav .active{transform:translateY(-1px);border-color:#2d4778;background:#14203a}
+    .main{padding:24px}
+    .card{background:#111a2e;border:1px solid var(--line);border-radius:14px;padding:18px}
+    .muted{color:var(--muted)}
+    .toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+    .btn{border:0;background:var(--accent);color:#fff;padding:9px 13px;border-radius:10px;cursor:pointer;font-weight:600}
+    .btn-danger{background:var(--danger)}
+    table{width:100%;border-collapse:collapse}
+    th,td{border-bottom:1px solid var(--line);padding:10px;text-align:left}
+    th{font-size:13px;color:var(--muted);font-weight:600}
+    td{font-size:14px}
+    .pagination{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-top:12px;flex-wrap:wrap}
+    .page-btn{background:#1f2b4a;border:1px solid var(--line)}
+    .empty{padding:20px;text-align:center;color:var(--muted)}
+    @media (max-width:900px){.layout{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside class="side">
+      <a class="logo" href="/user/profile"><div class="logo-badge">HG</div><span>Hand Gesture PC</span></a>
+      <nav class="nav">
+        <a href="/user/dashboard"><i class="fa-solid fa-table-columns"></i>Dashboard</a>
+        <a class="active" href="/user/history"><i class="fa-solid fa-clock-rotate-left"></i>History</a>
+        <a href="/user/profile"><i class="fa-solid fa-user"></i>Profile</a>
+        <a href="/user/about"><i class="fa-solid fa-circle-info"></i>About Us</a>
+        <a href="/logout"><i class="fa-solid fa-right-from-bracket"></i>Logout</a>
+      </nav>
+    </aside>
+    <main class="main">
+      <h1>PC Control History</h1>
+      <p class="muted">Each row is your completed PC control session history.</p>
+
+      <section class="card" style="margin-top:16px">
+        <div class="toolbar">
+          <div id="summary" class="muted">Loading...</div>
+          <button class="btn btn-danger" onclick="clearHistory()">Clear History</button>
+        </div>
+
+        <div style="overflow-x:auto">
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Start Time</th>
+                <th>End Time</th>
+                <th>Duration</th>
+              </tr>
+            </thead>
+            <tbody id="historyBody"></tbody>
+          </table>
+        </div>
+
+        <div class="pagination">
+          <button id="prevBtn" class="btn page-btn" onclick="changePage(-1)">Previous</button>
+          <span id="pageInfo" class="muted"></span>
+          <button id="nextBtn" class="btn page-btn" onclick="changePage(1)">Next</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/js/app-router.js"></script>
+  <script>
+    let currentPage = 1;
+    const pageLimit = 10;
+    let totalPages = 1;
+    let lastRunningState = null;
+
+    function renderRows(rows) {
+      const body = document.getElementById("historyBody");
+      body.innerHTML = "";
+
+      if (!rows.length) {
+        const tr = document.createElement("tr");
+        tr.innerHTML = '<td colspan="4" class="empty">No PC control sessions found.</td>';
+        body.appendChild(tr);
+        return;
+      }
+
+      rows.forEach((row) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${row.date || "-"}</td>
+          <td>${row.startTime || "-"}</td>
+          <td>${row.endTime || "-"}</td>
+          <td>${row.duration || "-"}</td>`;
+        body.appendChild(tr);
+      });
+    }
+
+    function updatePagination() {
+      document.getElementById("pageInfo").textContent = `Page ${currentPage} of ${totalPages}`;
+      document.getElementById("prevBtn").disabled = currentPage <= 1;
+      document.getElementById("nextBtn").disabled = currentPage >= totalPages;
+    }
+
+    async function loadHistory(page = 1) {
+      const res = await fetch(`/api/gesture/history?page=${page}&limit=${pageLimit}`);
+      if (!res.ok) return;
+      const data = await res.json();
+      currentPage = data.page || 1;
+      totalPages = data.totalPages || 1;
+      renderRows(data.records || []);
+      document.getElementById("summary").textContent = `${data.total || 0} session(s) recorded`;
+      updatePagination();
+    }
+
+    async function clearHistory() {
+      if (!confirm("Clear all PC control history?")) return;
+      const res = await fetch("/api/gesture/history/clear", { method: "POST" });
+      if (!res.ok) return;
+      currentPage = 1;
+      await loadHistory(currentPage);
+    }
+
+    async function pollControlStatus() {
+      const res = await fetch("/api/gesture/status");
+      if (!res.ok) return;
+      const data = await res.json();
+      const running = !!(data.status && data.status.running);
+      if (lastRunningState === true && running === false) {
+        await loadHistory(currentPage);
+      }
+      lastRunningState = running;
+    }
+
+    function changePage(delta) {
+      const nextPage = currentPage + delta;
+      if (nextPage < 1 || nextPage > totalPages) return;
+      loadHistory(nextPage);
+    }
+
+    (async () => {
+      const user = await AppRouter.requireRole("user");
+      if (!user) return;
+      await loadHistory();
+      await pollControlStatus();
+      setInterval(pollControlStatus, 2000);
+    })();
+  </script>
+</body>
+</html>

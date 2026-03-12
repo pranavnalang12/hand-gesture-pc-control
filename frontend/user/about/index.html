@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>User About | Hand Gesture PC</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <style>
+    :root { --bg:#0b1220; --bg-2:#0f1830; --panel:#111a2e; --text:#eaf1ff; --muted:#9eb0d1; --line:#223358; --accent:#4f8cff; --accent-2:#34d399; --radius:14px; --shadow:0 12px 30px rgba(0,0,0,.35); --font-body:'Plus Jakarta Sans',sans-serif; --font-head:'Space Grotesk',sans-serif; }
+    *{box-sizing:border-box} body{margin:0;min-height:100vh;font-family:var(--font-body);color:var(--text);background:radial-gradient(circle at 8% 10%, rgba(79,140,255,.15), transparent 28%),radial-gradient(circle at 92% 12%, rgba(52,211,153,.13), transparent 24%),var(--bg)}
+    .layout{min-height:100vh;display:grid;grid-template-columns:240px 1fr}.side{background:var(--bg-2);border-right:1px solid var(--line);padding:18px 14px;position:sticky;top:0;height:100vh}
+    .logo{display:flex;align-items:center;gap:10px;margin:4px 8px 18px;font-family:var(--font-head);font-size:1.04rem;font-weight:700;color:var(--text);text-decoration:none}
+    .logo-badge{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,var(--accent),var(--accent-2));box-shadow:var(--shadow);font-size:.86rem;font-weight:800}
+    .nav{display:grid;gap:8px}.nav a{width:100%;border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:10px;padding:10px 12px;text-decoration:none;text-align:left;font:inherit;display:flex;align-items:center;gap:10px;cursor:pointer;transition:180ms ease}
+    .nav a:hover,.nav .active{transform:translateY(-1px);border-color:#2d4778;background:linear-gradient(145deg,#14203a,#101a2f)}
+    .main{padding:24px;display:grid;gap:16px;align-content:start}.hero,.card{background:rgba(17,26,46,.9);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)} .hero{padding:22px}
+    .eyebrow{margin:0;text-transform:uppercase;letter-spacing:.08em;font-weight:700;font-size:.78rem;color:var(--accent-2)} h1,h2,h3{font-family:var(--font-head);margin:0} h1{margin-top:8px;font-size:clamp(1.5rem,2.6vw,2.1rem)}
+    .subtitle{margin:10px 0 0;color:var(--muted);line-height:1.65}.content-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.card{padding:18px}
+    .section-title{display:flex;align-items:center;gap:10px;margin-bottom:10px;font-size:1.02rem}.section-title i{width:34px;height:34px;display:grid;place-items:center;border-radius:10px;border:1px solid var(--line);color:var(--accent);background:#0f1830}
+    p{margin:0;color:var(--muted);line-height:1.7}.tech-list,.flow-list,.dev-list{margin:10px 0 0;padding-left:18px;color:var(--muted);line-height:1.6}.tech-list li,.flow-list li,.dev-list li{margin:6px 0}
+    .feature-cards{margin-top:12px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.feature-item{border:1px solid var(--line);border-radius:12px;background:#0f1830;padding:12px;display:flex;gap:10px;align-items:flex-start}
+    .feature-item i{color:var(--accent-2);margin-top:3px}.feature-item span{color:var(--text);font-weight:600;display:block;margin-bottom:4px}.footer{margin-top:6px;text-align:center;color:var(--muted);border:1px solid var(--line);border-radius:12px;background:#0f1830;padding:14px;font-size:.92rem}
+    @media (max-width:1024px){.content-grid,.feature-cards{grid-template-columns:1fr}} @media (max-width:860px){.layout{grid-template-columns:1fr}.side{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line)}.nav{grid-template-columns:repeat(2,minmax(0,1fr))}.main{padding:18px}} @media (max-width:560px){.nav{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside class="side">
+      <a class="logo" href="/user/profile"><div class="logo-badge">HG</div><span>Hand Gesture PC</span></a>
+      <nav class="nav">
+        <a href="/user/dashboard"><i class="fa-solid fa-table-columns"></i>Dashboard</a>
+        <a href="/user/history"><i class="fa-solid fa-clock-rotate-left"></i>History</a>
+        <a href="/user/profile"><i class="fa-solid fa-user"></i>Profile</a>
+        <a class="active" href="/user/about"><i class="fa-solid fa-circle-info"></i>About Us</a>
+        <a href="/logout"><i class="fa-solid fa-right-from-bracket"></i>Logout</a>
+      </nav>
+    </aside>
+    <main class="main">
+      <section class="hero">
+        <p class="eyebrow">About The Project</p>
+        <h1>Hand Gesture PC</h1>
+        <p class="subtitle">Hand Gesture PC is a webcam-based hand gesture system that lets users control their computer without touching the mouse or keyboard.</p>
+      </section>
+      <section class="content-grid">
+        <article class="card"><h2 class="section-title"><i class="fa-solid fa-diagram-project"></i>Project Overview</h2><p>This project combines computer vision and automation to detect hand gestures in real time and map them to operating system actions.</p><ul class="tech-list"><li>Python</li><li>OpenCV</li><li>MediaPipe</li><li>PyAutoGUI</li><li>Node.js backend</li></ul></article>
+        <article class="card"><h2 class="section-title"><i class="fa-solid fa-bolt"></i>Features</h2><div class="feature-cards"><div class="feature-item"><i class="fa-solid fa-arrow-pointer"></i><div><span>Cursor Control</span>Control mouse cursor using index finger</div></div><div class="feature-item"><i class="fa-solid fa-computer-mouse"></i><div><span>Left Click</span>Thumb + index pinch</div></div><div class="feature-item"><i class="fa-solid fa-computer-mouse"></i><div><span>Right Click</span>Thumb + middle pinch</div></div><div class="feature-item"><i class="fa-solid fa-arrows-up-down"></i><div><span>Scroll</span>Index + middle finger</div></div><div class="feature-item"><i class="fa-solid fa-hand"></i><div><span>Toggle System</span>Open palm</div></div><div class="feature-item"><i class="fa-solid fa-window-minimize"></i><div><span>Minimize Window</span>Closed fist</div></div></div></article>
+        <article class="card"><h2 class="section-title"><i class="fa-solid fa-gears"></i>How It Works</h2><ul class="flow-list"><li>Webcam captures hand movements</li><li>MediaPipe detects hand landmarks</li><li>Python processes gesture recognition</li><li>PyAutoGUI sends commands to the operating system</li><li>Node.js communicates with the dashboard</li></ul></article>
+        <article class="card"><h2 class="section-title"><i class="fa-solid fa-bullseye"></i>Purpose of the Project</h2><p>The goal of this project is to create a touchless human-computer interaction system and demonstrate how computer vision can be used in real-world applications.</p></article>
+        <article class="card"><h2 class="section-title"><i class="fa-solid fa-user-graduate"></i>Developer</h2><ul class="dev-list"><li><strong>Name:</strong> Pranav Nalang</li><li><strong>Role:</strong> Developer</li><li><strong>Field:</strong> Computer Science / Cyber Security Student</li><li><strong>Project Type:</strong> Computer Vision + Human Computer Interaction</li></ul></article>
+        <article class="card"><h2 class="section-title"><i class="fa-solid fa-shield"></i>System Vision</h2><p>Hand Gesture PC is designed as a practical demonstration of touchless interaction, accessibility-focused input, and modern gesture-controlled interfaces for everyday computing tasks.</p></article>
+      </section>
+      <footer class="footer">(c) 2026 Hand Gesture PC Project | Developed by Pranav Nalang</footer>
+    </main>
+  </div>
+  <script src="/js/app-router.js"></script>
+  <script>
+    AppRouter.requireRole("user");
+  </script>
+</body>
+</html>

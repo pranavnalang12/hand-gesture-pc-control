@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard | Hand Gesture PC Control</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <style>
+    :root{--bg:#0b1220;--panel:#111a2e;--text:#eaf1ff;--muted:#9eb0d1;--line:#223358;--accent:#4f8cff}
+    *{box-sizing:border-box} body{margin:0;font-family:Segoe UI,Arial,sans-serif;background:#0b1220;color:var(--text)}
+    .layout{display:grid;grid-template-columns:240px 1fr;min-height:100vh}
+    .side{background:#0f1830;border-right:1px solid var(--line);padding:16px}
+    .logo{display:flex;align-items:center;gap:10px;margin:4px 8px 18px;color:var(--text);text-decoration:none;font-weight:700}.logo-badge{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,var(--accent),#34d399);font-size:.86rem;font-weight:800}
+    .nav a{display:flex;width:100%;margin:8px 0;padding:10px 12px;border-radius:10px;text-decoration:none;color:var(--text);background:#111a2e;border:1px solid var(--line);text-align:left;cursor:pointer;align-items:center;gap:10px;transition:.18s}
+    .nav a:hover,.nav .active{transform:translateY(-1px);border-color:#2d4778;background:#14203a}
+    .main{padding:24px}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+    .card{background:#111a2e;border:1px solid var(--line);border-radius:14px;padding:16px}
+    .big{font-size:28px;font-weight:700}
+    table{width:100%;border-collapse:collapse;margin-top:10px} th,td{border-bottom:1px solid var(--line);padding:8px;text-align:left;font-size:13px}
+    .controls{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap}
+    input{padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:#0f1830;color:var(--text)}
+    button{padding:8px 12px;border:0;border-radius:10px;background:var(--accent);color:#fff;cursor:pointer}
+    @media (max-width:900px){.layout{grid-template-columns:1fr}.grid{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside class="side">
+      <a class="logo" href="/admin/profile"><div class="logo-badge">HG</div><span>Hand Gesture PC</span></a>
+      <nav class="nav">
+        <a class="active" href="/admin/dashboard"><i class="fa-solid fa-table-columns"></i>Dashboard</a>
+        <a href="/admin/history"><i class="fa-solid fa-clock-rotate-left"></i>History</a>
+        <a href="/admin/profile"><i class="fa-solid fa-user"></i>Profile</a>
+        <a href="/admin/about"><i class="fa-solid fa-circle-info"></i>About Us</a>
+        <a href="/logout"><i class="fa-solid fa-right-from-bracket"></i>Logout</a>
+      </nav>
+    </aside>
+    <main class="main">
+      <h1 id="welcome">Admin Dashboard</h1>
+      <p style="color:#9eb0d1">Users, activity and login logs.</p>
+
+      <section class="grid">
+        <div class="card"><div>Total Users</div><div id="totalUsers" class="big">-</div></div>
+        <div class="card"><div>Active Users</div><div id="activeUsers" class="big">-</div></div>
+        <div class="card"><div>Failed Logins</div><div id="failedLogins" class="big">-</div></div>
+      </section>
+
+      <section class="card" style="margin-top:14px">
+        <h3>Manage Users</h3>
+        <div class="controls">
+          <input id="search" placeholder="Search by name or email" />
+          <button onclick="loadUsers()">Search</button>
+        </div>
+        <table>
+          <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody id="usersTable"></tbody>
+        </table>
+      </section>
+
+      <section class="card" style="margin-top:14px">
+        <h3>System Logs (Login Activity)</h3>
+        <table>
+          <thead><tr><th>Email</th><th>Status</th><th>Reason</th><th>Time</th></tr></thead>
+          <tbody id="logsTable"></tbody>
+        </table>
+      </section>
+    </main>
+  </div>
+
+  <script src="/js/app-router.js"></script>
+  <script>
+    async function loadStats() {
+      const res = await fetch("/api/admin/stats");
+      if (!res.ok) return;
+      const data = await res.json();
+      document.getElementById("totalUsers").textContent = data.stats.totalUsers;
+      document.getElementById("activeUsers").textContent = data.stats.activeUsers;
+      document.getElementById("failedLogins").textContent = data.stats.failedLogins;
+    }
+
+    async function loadUsers() {
+      const q = document.getElementById("search").value || "";
+      const res = await fetch("/api/admin/users?q=" + encodeURIComponent(q));
+      if (!res.ok) return;
+      const data = await res.json();
+      const body = document.getElementById("usersTable");
+      body.innerHTML = "";
+      data.users.forEach((u) => {
+        const blocked = (u.status || "active") !== "active";
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${u.name || ""}</td>
+          <td>${u.email}</td>
+          <td>${u.role}</td>
+          <td>${u.status || "active"}</td>
+          <td>
+            <button onclick="toggleBlock('${u.id}')">${blocked ? "Unblock" : "Block"}</button>
+            <button onclick="deleteUser('${u.id}')">Delete</button>
+          </td>`;
+        body.appendChild(tr);
+      });
+    }
+
+    async function loadLogs() {
+      const res = await fetch("/api/admin/logs");
+      if (!res.ok) return;
+      const data = await res.json();
+      const body = document.getElementById("logsTable");
+      body.innerHTML = "";
+      data.logs.slice(0, 50).forEach((l) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `<td>${l.email || ""}</td><td>${l.status || ""}</td><td>${l.reason || ""}</td><td>${new Date(l.timestamp).toLocaleString()}</td>`;
+        body.appendChild(tr);
+      });
+    }
+
+    async function toggleBlock(id) {
+      await fetch("/api/admin/users/" + id + "/block-toggle", { method: "POST" });
+      loadUsers();
+    }
+
+    async function deleteUser(id) {
+      await fetch("/api/admin/users/" + id + "/delete", { method: "POST" });
+      loadUsers();
+      loadStats();
+    }
+
+    (async () => {
+      const user = await AppRouter.requireRole("admin");
+      if (!user) return;
+      document.getElementById("welcome").textContent = `Welcome Admin, ${user.name || "Admin"} Sir/Madam`;
+      loadStats();
+      loadUsers();
+      loadLogs();
+    })();
+  </script>
+</body>
+</html>

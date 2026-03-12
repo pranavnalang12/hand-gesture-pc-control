@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block title %}Forbidden{% endblock %}
+{% block content %}
+<section class="auth-wrap reveal">
+    <div class="panel auth-panel">
+        <h1>403</h1>
+        <p class="muted">You do not have permission to access this page.</p>
+        <a class="btn btn-primary" href="{{ url_for('main.dashboard') }}">Go back</a>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Logout | Hand Gesture PC Control</title>
+  <style>
+    :root { --bg:#0b1220; --card:#111a2e; --text:#eaf1ff; --muted:#9eb0d1; --line:#223358; }
+    *{box-sizing:border-box} body{margin:0;font-family:Segoe UI,Arial,sans-serif;background:radial-gradient(circle at top,#13244a,#0b1220 60%);color:var(--text)}
+    .wrap{min-height:100vh;display:grid;place-items:center;padding:20px}
+    .card{width:100%;max-width:430px;background:rgba(17,26,46,.9);border:1px solid var(--line);border-radius:14px;padding:24px;text-align:center}
+    p{margin:10px 0 0;color:#9eb0d1}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1 style="margin:0">Signing you out</h1>
+      <p>Please wait.</p>
+    </div>
+  </div>
+
+  <script src="/js/app-router.js"></script>
+  <script>
+    AppRouter.logout();
+  </script>
+</body>
+</html>

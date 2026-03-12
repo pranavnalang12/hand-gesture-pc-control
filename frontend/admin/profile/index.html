@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Profile | Hand Gesture PC Control</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <style>
+    :root{--bg:#0b1220;--panel:#111a2e;--panel2:#0f1830;--text:#eaf1ff;--muted:#9eb0d1;--line:#223358;--accent:#4f8cff}
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Segoe UI,Arial,sans-serif;background:radial-gradient(circle at top,#13244a,#0b1220 60%);color:var(--text)}
+    .layout{display:grid;grid-template-columns:240px 1fr;min-height:100vh}
+    .side{background:#0f1830;border-right:1px solid var(--line);padding:16px}
+    .logo{display:flex;align-items:center;gap:10px;margin:4px 8px 18px;color:var(--text);text-decoration:none;font-weight:700}
+    .logo-badge{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,var(--accent),#34d399);font-size:.86rem;font-weight:800}
+    .nav a{display:flex;width:100%;margin:8px 0;padding:10px 12px;border-radius:10px;text-decoration:none;color:var(--text);background:#111a2e;border:1px solid var(--line);text-align:left;cursor:pointer;transition:.18s;align-items:center;gap:10px}
+    .nav a:hover{transform:translateY(-1px);border-color:#2d4778;background:#14203a}
+    .main{padding:24px;display:grid;gap:16px}
+    .card{background:rgba(17,26,46,.9);border:1px solid var(--line);border-radius:14px;padding:18px}
+    .hero{display:grid;grid-template-columns:140px 1fr;gap:20px;align-items:center}
+    .avatar{width:120px;height:120px;border-radius:50%;display:grid;place-items:center;font-size:38px;font-weight:700;color:#fff;border:2px solid #2c436f;cursor:pointer;position:relative;overflow:hidden}
+    .avatar-hint{position:absolute;bottom:7px;right:7px;background:#0b1220;border:1px solid var(--line);width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:12px}
+    .avatar.g1{background:linear-gradient(135deg,#4f8cff,#1d4ed8)}
+    .avatar.g2{background:linear-gradient(135deg,#ff6b6b,#f97316)}
+    .avatar.g3{background:linear-gradient(135deg,#34d399,#059669)}
+    .avatar.g4{background:linear-gradient(135deg,#8b5cf6,#4f46e5)}
+    .avatar.g5{background:linear-gradient(135deg,#14b8a6,#0891b2)}
+    .avatar.g6{background:linear-gradient(135deg,#f59e0b,#ef4444)}
+    .avatar.minimal-dark{background:#0e1629}
+    .avatar.minimal-light{background:#4b5563}
+    .avatar.abstract-wave{background:radial-gradient(circle at 20% 25%,#4f8cff 0 28%,transparent 29%),radial-gradient(circle at 75% 70%,#34d399 0 24%,transparent 25%),#101a2f}
+    .avatar.abstract-grid{background:linear-gradient(90deg,transparent 49%,#2b4270 50%,transparent 51%),linear-gradient(transparent 49%,#2b4270 50%,transparent 51%),#0f1830;background-size:18px 18px}
+    .avatar.tech-circuit{background:linear-gradient(135deg,#0ea5e9,#1e3a8a)}
+    .avatar.pixel{background:linear-gradient(45deg,#3b82f6 25%,#22c55e 25%,#22c55e 50%,#3b82f6 50%,#3b82f6 75%,#22c55e 75%);background-size:22px 22px}
+    h1{margin:0 0 8px}
+    .muted{color:var(--muted)}
+    .profile-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+    label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+    .input-wrap{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px}
+    .input-wrap i{margin-right:8px;color:#9cc0ff}
+    input{width:calc(100% - 26px);background:transparent;border:0;outline:none;color:var(--text);font-size:14px}
+    .role-pill{display:inline-block;padding:6px 10px;border-radius:999px;border:1px solid var(--line);background:#0f1830;font-size:12px}
+    .btn-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+    .btn{border:1px solid var(--line);background:#111a2e;color:var(--text);padding:10px 14px;border-radius:10px;cursor:pointer;transition:.18s}
+    .btn i{margin-right:8px}
+    .btn:hover{transform:translateY(-1px);border-color:#2d4778;background:#14203a}
+    .btn.primary{background:var(--accent);border-color:#3e7ceb}
+    .msg{margin-top:10px;font-size:13px}
+    .modal{position:fixed;inset:0;background:rgba(3,7,18,.7);display:none;align-items:center;justify-content:center;padding:18px;z-index:50}
+    .modal.show{display:flex}
+    .modal-card{width:min(680px,100%);background:#111a2e;border:1px solid var(--line);border-radius:14px;padding:16px}
+    .avatar-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}
+    .avatar-option{border:1px solid var(--line);background:#0f1830;border-radius:12px;padding:10px;display:grid;place-items:center;cursor:pointer}
+    .avatar-option:hover{border-color:#3b5f9d}
+    .avatar-option.active{outline:2px solid #4f8cff}
+    .avatar-option .avatar{width:64px;height:64px;font-size:24px;border-width:1px}
+    @media (max-width:1024px){.profile-grid{grid-template-columns:1fr}}
+    @media (max-width:900px){.layout{grid-template-columns:1fr}.hero{grid-template-columns:1fr;justify-items:start}.avatar-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+    @media (max-width:560px){.avatar-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside class="side">
+      <a class="logo" href="/admin/profile"><div class="logo-badge">HG</div><span>Hand Gesture PC</span></a>
+      <nav class="nav">
+        <a href="/admin/dashboard"><i class="fa-solid fa-table-columns"></i>Dashboard</a>
+        <a href="/admin/history"><i class="fa-solid fa-clock-rotate-left"></i>History</a>
+        <a class="active" href="/admin/profile"><i class="fa-solid fa-user"></i>Profile</a>
+        <a href="/admin/about"><i class="fa-solid fa-circle-info"></i>About Us</a>
+        <a href="/logout"><i class="fa-solid fa-right-from-bracket"></i>Logout</a>
+      </nav>
+    </aside>
+
+    <main class="main">
+      <section class="card hero">
+        <div>
+          <div id="mainAvatar" class="avatar g1" onclick="openAvatarModal()">
+            <span id="mainAvatarText">A</span>
+            <span class="avatar-hint"><i class="fa-solid fa-pen"></i></span>
+          </div>
+        </div>
+        <div>
+          <h1 id="welcomeText">Welcome Admin, Admin Sir/Madam</h1>
+          <p class="muted">Manage your admin account profile settings.</p>
+          <div style="margin-top:10px"><span id="rolePill" class="role-pill">Role: Admin</span></div>
+          <div class="profile-grid">
+            <div>
+              <label>Name</label>
+              <div class="input-wrap"><i class="fa-regular fa-user"></i><input id="name" /></div>
+            </div>
+            <div>
+              <label>Email</label>
+              <div class="input-wrap"><i class="fa-regular fa-envelope"></i><input id="email" type="email" /></div>
+            </div>
+          </div>
+          <div class="btn-row">
+            <button class="btn primary" onclick="saveProfile()"><i class="fa-solid fa-pen-to-square"></i>Edit Profile</button>
+            <button class="btn" onclick="location.href='/admin/history'"><i class="fa-solid fa-clock-rotate-left"></i>History</button>
+            <button class="btn" onclick="location.href='/admin/dashboard'"><i class="fa-solid fa-arrow-left"></i>Back</button>
+          </div>
+          <div id="msg" class="msg"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="avatarModal" class="modal" onclick="closeAvatarModal(event)">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <h3 style="margin:0">Choose Avatar</h3>
+        <button class="btn" onclick="closeAvatarModal()"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <p class="muted" style="margin-top:8px">Select a style. Changes are saved immediately.</p>
+      <div id="avatarGrid" class="avatar-grid"></div>
+    </div>
+  </div>
+
+  <script src="/js/app-router.js"></script>
+  <script>
+    const AVATARS = [
+      { id: "g1", label: "Ocean Initial", text: "initial" },
+      { id: "g2", label: "Sunset Initial", text: "initial" },
+      { id: "g3", label: "Forest Initial", text: "initial" },
+      { id: "g4", label: "Violet Initial", text: "initial" },
+      { id: "g5", label: "Teal Initial", text: "initial" },
+      { id: "g6", label: "Fire Initial", text: "initial" },
+      { id: "minimal-dark", label: "Minimal Dark", text: "initial" },
+      { id: "minimal-light", label: "Minimal Light", text: "initial" },
+      { id: "abstract-wave", label: "Abstract Wave", text: "O" },
+      { id: "abstract-grid", label: "Abstract Grid", text: "D" },
+      { id: "tech-circuit", label: "Tech Style", text: "G" },
+      { id: "pixel", label: "Pixel Style", text: "P" }
+    ];
+
+    let me = null;
+    let selectedAvatar = null;
+
+    function getInitial(name) {
+      return (name || "A").trim().charAt(0).toUpperCase() || "A";
+    }
+
+    function avatarText(avatarId, name) {
+      const found = AVATARS.find((a) => a.id === avatarId);
+      if (!found || found.text === "initial") return getInitial(name);
+      return found.text;
+    }
+
+    function applyAvatarToElement(el, avatarId, name) {
+      AVATARS.forEach((a) => el.classList.remove(a.id));
+      const useId = avatarId && AVATARS.some((a) => a.id === avatarId) ? avatarId : "g1";
+      el.classList.add(useId);
+      const textEl = el.querySelector("span");
+      if (textEl) {
+        textEl.textContent = avatarText(avatarId, name);
+      }
+    }
+
+    function renderAvatarOptions() {
+      const grid = document.getElementById("avatarGrid");
+      grid.innerHTML = "";
+      AVATARS.forEach((avatar) => {
+        const item = document.createElement("button");
+        item.className = "avatar-option" + (selectedAvatar === avatar.id ? " active" : "");
+        item.type = "button";
+        const txt = avatar.text === "initial" ? getInitial(me?.name) : avatar.text;
+        item.innerHTML = `<div class="avatar ${avatar.id}"><span>${txt}</span></div><small style="margin-top:6px;color:#9eb0d1">${avatar.label}</small>`;
+        item.onclick = () => chooseAvatar(avatar.id);
+        grid.appendChild(item);
+      });
+    }
+
+    function hydrateProfile() {
+      document.getElementById("welcomeText").textContent = `Welcome Admin, ${me.name || "Admin"} Sir/Madam`;
+      document.getElementById("rolePill").textContent = "Role: Admin";
+      document.getElementById("name").value = me.name || "";
+      document.getElementById("email").value = me.email || "";
+      applyAvatarToElement(document.getElementById("mainAvatar"), selectedAvatar, me.name);
+      renderAvatarOptions();
+    }
+
+    async function saveProfile(silent = false) {
+      const payload = {
+        name: document.getElementById("name").value.trim(),
+        email: document.getElementById("email").value.trim(),
+        avatar: selectedAvatar
+      };
+      const res = await fetch("/api/profile/update", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (!silent) {
+        const msg = document.getElementById("msg");
+        msg.textContent = data.message || "Done";
+        msg.style.color = data.ok ? "#6ee7b7" : "#fca5a5";
+      }
+      if (data.ok) {
+        me.name = payload.name;
+        me.email = payload.email;
+        me.avatar = payload.avatar;
+        hydrateProfile();
+      }
+      return data.ok;
+    }
+
+    function openAvatarModal() {
+      document.getElementById("avatarModal").classList.add("show");
+      renderAvatarOptions();
+    }
+
+    function closeAvatarModal(e) {
+      if (e && e.target && e.target.id !== "avatarModal") return;
+      document.getElementById("avatarModal").classList.remove("show");
+    }
+
+    async function chooseAvatar(avatarId) {
+      selectedAvatar = avatarId;
+      applyAvatarToElement(document.getElementById("mainAvatar"), selectedAvatar, document.getElementById("name").value);
+      renderAvatarOptions();
+      await saveProfile(true);
+    }
+
+    (async () => {
+      me = await AppRouter.requireRole("admin");
+      if (!me) return;
+      selectedAvatar = me.avatar || null;
+      hydrateProfile();
+    })();
+  </script>
+</body>
+</html>

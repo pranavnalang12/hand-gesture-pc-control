@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% block title %}Profile | ControlPanel{% endblock %}
+{% block content %}
+<section class="auth-wrap reveal">
+    <div class="panel profile-panel">
+        <h1>Profile settings</h1>
+        <form method="post" novalidate>
+            {{ form.hidden_tag() }}
+
+            <label>{{ form.username.label }} {{ form.username() }}</label>
+            {% for error in form.username.errors %}<small class="error">{{ error }}</small>{% endfor %}
+
+            <label>{{ form.email.label }} {{ form.email() }}</label>
+            {% for error in form.email.errors %}<small class="error">{{ error }}</small>{% endfor %}
+
+            <label>{{ form.bio.label }} {{ form.bio(rows=4, placeholder='Tell us about you') }}</label>
+            {% for error in form.bio.errors %}<small class="error">{{ error }}</small>{% endfor %}
+
+            <hr>
+            <h3>Change password</h3>
+            <label>{{ form.current_password.label }} {{ form.current_password() }}</label>
+            {% for error in form.current_password.errors %}<small class="error">{{ error }}</small>{% endfor %}
+
+            <label>{{ form.new_password.label }} {{ form.new_password() }}</label>
+            {% for error in form.new_password.errors %}<small class="error">{{ error }}</small>{% endfor %}
+
+            <label>{{ form.confirm_new_password.label }} {{ form.confirm_new_password() }}</label>
+            {% for error in form.confirm_new_password.errors %}<small class="error">{{ error }}</small>{% endfor %}
+
+            {{ form.submit(class_='btn btn-primary wide') }}
+        </form>
+    </div>
+</section>
+{% endblock %}

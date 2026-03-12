@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>User Dashboard | Hand Gesture PC Control</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <style>
+    :root{--bg:#0b1220;--panel:#111a2e;--text:#eaf1ff;--muted:#9eb0d1;--line:#223358;--accent:#4f8cff;--good:#34d399;--warn:#f59e0b}
+    *{box-sizing:border-box} body{margin:0;font-family:Segoe UI,Arial,sans-serif;background:#0b1220;color:var(--text)}
+    .layout{display:grid;grid-template-columns:240px 1fr;min-height:100vh}
+    .side{background:#0f1830;border-right:1px solid var(--line);padding:16px}
+    .logo{display:flex;align-items:center;gap:10px;margin:4px 8px 18px;color:var(--text);text-decoration:none;font-weight:700}.logo-badge{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,var(--accent),#34d399);font-size:.86rem;font-weight:800}
+    .nav a{display:flex;width:100%;margin:8px 0;padding:10px 12px;border-radius:10px;text-decoration:none;color:var(--text);background:#111a2e;border:1px solid var(--line);text-align:left;cursor:pointer;align-items:center;gap:10px;transition:.18s}
+    .nav a:hover,.nav .active{transform:translateY(-1px);border-color:#2d4778;background:#14203a}
+    .main{padding:24px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+    .card{background:#111a2e;border:1px solid var(--line);border-radius:14px;padding:18px}
+    .muted{color:var(--muted)} .btn{border:0;background:var(--accent);color:#fff;padding:10px 14px;border-radius:10px;cursor:pointer;font-weight:600}
+    .btn-stop{background:#ef4444}.status{padding:8px 12px;border-radius:999px;display:inline-block;background:#1f2b4a;border:1px solid var(--line)}
+    .control-sections{display:grid;gap:14px;margin-top:10px}
+    .control-group-title{font-size:12px;letter-spacing:.08em;color:var(--muted);font-weight:700}
+    .control-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+    .control-grid .btn{width:100%;text-align:center}
+    .preview-wrap{margin-top:16px}
+    .preview-frame{margin-top:10px;min-height:360px;border:1px solid var(--line);border-radius:14px;background:#0f1830;display:none;place-items:center;overflow:hidden}
+    .preview-frame.show{display:grid}
+    .preview-frame img{width:100%;height:auto;display:block}
+    ul{margin:8px 0 0 18px}
+    @media (max-width:900px){.layout{grid-template-columns:1fr}.grid{grid-template-columns:1fr}.control-grid{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside class="side">
+      <a class="logo" href="/user/profile"><div class="logo-badge">HG</div><span>Hand Gesture PC</span></a>
+      <nav class="nav">
+        <a class="active" href="/user/dashboard"><i class="fa-solid fa-table-columns"></i>Dashboard</a>
+        <a href="/user/history"><i class="fa-solid fa-clock-rotate-left"></i>History</a>
+        <a href="/user/profile"><i class="fa-solid fa-user"></i>Profile</a>
+        <a href="/user/about"><i class="fa-solid fa-circle-info"></i>About Us</a>
+        <a href="/logout"><i class="fa-solid fa-right-from-bracket"></i>Logout</a>
+      </nav>
+    </aside>
+    <main class="main">
+      <h1 id="welcome">Hello, User</h1>
+      <p class="muted">Control your PC with webcam-based hand gestures.</p>
+      <div class="grid">
+        <section class="card">
+          <h3>Project Description</h3>
+          <p class="muted">This dashboard launches the Python gesture engine (OpenCV + MediaPipe + PyAutoGUI) from your localhost Node backend.</p>
+          <div class="control-sections">
+            <div>
+              <div class="control-group-title">CONTROL</div>
+              <div class="control-grid" style="margin-top:8px">
+                <button class="btn" onclick="startControl()">Start Control</button>
+                <button class="btn btn-stop" onclick="stopControl()">Stop Control</button>
+              </div>
+            </div>
+            <div>
+              <div class="control-group-title">CAMERA PREVIEW</div>
+              <div class="control-grid" style="margin-top:8px">
+                <button class="btn" onclick="startDashboardPreview()">Dashboard Preview</button>
+                <button class="btn" onclick="startExternalPreview()">Window Preview</button>
+              </div>
+            </div>
+          </div>
+          <p style="margin-top:12px">Status: <span id="status" class="status">Checking...</span></p>
+          <p id="actionMsg" class="muted"></p>
+          <div class="preview-wrap">
+            <div id="previewFrame" class="preview-frame">
+              <img id="previewImage" alt="Camera Preview" />
+            </div>
+          </div>
+        </section>
+        <section class="card">
+          <h3>Gesture Instructions</h3>
+          <ul>
+            <li>Index finger up: Move cursor</li>
+            <li>Thumb + index pinch: Left click</li>
+            <li>Thumb + middle pinch: Right click</li>
+            <li>Index + middle up: Scroll up/down</li>
+            <li>Open palm: Toggle gesture system</li>
+            <li>Closed fist: Minimize active window</li>
+          </ul>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script src="/js/app-router.js"></script>
+  <script>
+    let statusTimer = null;
+    let previewTimer = null;
+    let previewObjectUrl = null;
+    let previewRequestInFlight = false;
+
+    function setPreviewVisible(visible) {
+      const frame = document.getElementById("previewFrame");
+      frame.classList.toggle("show", !!visible);
+      if (!visible) {
+        if (previewObjectUrl) {
+          URL.revokeObjectURL(previewObjectUrl);
+          previewObjectUrl = null;
+        }
+        document.getElementById("previewImage").removeAttribute("src");
+      }
+    }
+
+    async function refreshPreviewFrame() {
+      if (previewRequestInFlight) return;
+      previewRequestInFlight = true;
+      try {
+        const res = await fetch(`/api/gesture/preview-frame?t=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) return;
+        const blob = await res.blob();
+        const nextUrl = URL.createObjectURL(blob);
+        const image = document.getElementById("previewImage");
+        image.src = nextUrl;
+        if (previewObjectUrl) {
+          URL.revokeObjectURL(previewObjectUrl);
+        }
+        previewObjectUrl = nextUrl;
+      } finally {
+        previewRequestInFlight = false;
+      }
+    }
+
+    function startPreviewPolling() {
+      if (previewTimer) return;
+      refreshPreviewFrame();
+      previewTimer = setInterval(async () => {
+        await refreshPreviewFrame();
+      }, 180);
+    }
+
+    function stopPreviewPolling() {
+      if (previewTimer) {
+        clearInterval(previewTimer);
+        previewTimer = null;
+      }
+      setPreviewVisible(false);
+    }
+
+    function syncPreviewUi(status) {
+      const shouldShow = !!(status.running && status.cameraMode === "dashboard");
+      if (shouldShow) {
+        setPreviewVisible(true);
+        startPreviewPolling();
+      } else {
+        stopPreviewPolling();
+      }
+    }
+
+    async function updateStatus() {
+      const res = await fetch("/api/gesture/status");
+      if (!res.ok) return;
+      const data = await res.json();
+      const status = data.status || {};
+      const running = !!status.running;
+      const el = document.getElementById("status");
+      if (!running) {
+        el.textContent = "Stopped";
+      } else if (status.cameraMode === "dashboard") {
+        el.textContent = "Camera started | Dashboard preview active";
+      } else if (status.cameraMode === "external") {
+        el.textContent = "Camera started | External camera window active";
+      } else {
+        el.textContent = "Camera started | Gesture detection active";
+      }
+      el.style.background = running ? "#083a2c" : "#1f2b4a";
+      el.style.borderColor = running ? "#166534" : "#223358";
+      syncPreviewUi(status);
+    }
+
+    async function startMode(mode) {
+      const res = await fetch("/api/gesture/start", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ mode }),
+      });
+      const data = await res.json();
+      if (!data.ok && data.message === "Gesture control already running.") {
+        const switchRes = await fetch("/api/gesture/mode", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ mode }),
+        });
+        const switchData = await switchRes.json();
+        document.getElementById("actionMsg").textContent = switchData.message || "Done";
+        await updateStatus();
+        return;
+      }
+      document.getElementById("actionMsg").textContent = data.message || "Done";
+      await updateStatus();
+    }
+
+    async function startControl() {
+      await startMode("background");
+    }
+
+    async function startDashboardPreview() {
+      await startMode("dashboard");
+    }
+
+    async function startExternalPreview() {
+      await startMode("external");
+    }
+
+    async function stopControl() {
+      const res = await fetch("/api/gesture/stop", { method: "POST" });
+      const data = await res.json();
+      document.getElementById("actionMsg").textContent = data.message || "Done";
+      stopPreviewPolling();
+      await updateStatus();
+    }
+
+    (async () => {
+      const user = await AppRouter.requireRole("user");
+      if (!user) return;
+      document.getElementById("welcome").textContent = `Hello, ${user.name || "User"}`;
+      await updateStatus();
+      statusTimer = setInterval(updateStatus, 2000);
+    })();
+  </script>
+</body>
+</html>

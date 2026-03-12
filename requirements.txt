@@ -2,3 +2,8 @@ opencv-python
 mediapipe
 numpy
 pyautogui
+Flask
+Flask-Login
+Flask-SQLAlchemy
+Flask-WTF
+email-validator

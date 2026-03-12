@@ -33,10 +33,10 @@ class HandTracker:
         options = vision.HandLandmarkerOptions(
             base_options=base_options,
             running_mode=vision.RunningMode.VIDEO,
-            num_hands=2, # Support 2 hands for Sci-Fi gestures
-            min_hand_detection_confidence=0.5,
-            min_hand_presence_confidence=0.5,
-            min_tracking_confidence=0.5
+            num_hands=1,
+            min_hand_detection_confidence=0.65,
+            min_hand_presence_confidence=0.6,
+            min_tracking_confidence=0.65
         )
         self.landmarker = vision.HandLandmarker.create_from_options(options)
 

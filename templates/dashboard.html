@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard | ControlPanel{% endblock %}
+{% block content %}
+<section class="dash-layout reveal">
+    <aside class="panel sidebar">
+        <h2>Workspace</h2>
+        <nav>
+            <a class="active" href="{{ url_for('main.dashboard') }}">Overview</a>
+            <a href="{{ url_for('profile.manage_profile') }}">Profile</a>
+            {% if user.is_admin %}<a href="{{ url_for('admin.dashboard') }}">Admin Panel</a>{% endif %}
+        </nav>
+    </aside>
+
+    <section class="dash-main">
+        <article class="panel">
+            <p class="eyebrow">Hello, {{ user.username }}</p>
+            <h1>Control center dashboard</h1>
+            <p class="muted">Role: <strong>{{ user.role|capitalize }}</strong></p>
+            <div class="cta-row">
+                {% if gesture_running %}
+                <form class="inline-form" method="post" action="{{ url_for('main.stop_pc_control') }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button class="btn btn-danger" type="submit">Stop PC Control</button>
+                </form>
+                {% else %}
+                <form class="inline-form" method="post" action="{{ url_for('main.start_pc_control') }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button class="btn btn-primary" type="submit">Start PC Control</button>
+                </form>
+                {% endif %}
+            </div>
+        </article>
+
+        <div class="metric-grid">
+            <article class="panel metric">
+                <h3>Account Created</h3>
+                <p>{{ user.created_at.strftime('%Y-%m-%d %H:%M') }}</p>
+            </article>
+            <article class="panel metric">
+                <h3>Email</h3>
+                <p>{{ user.email }}</p>
+            </article>
+            <article class="panel metric">
+                <h3>Security</h3>
+                <p>CSRF + secure sessions active</p>
+            </article>
+        </div>
+    </section>
+</section>
+{% endblock %}

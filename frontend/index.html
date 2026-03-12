@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hand Gesture PC Control</title>
+  <style>
+    :root { --bg:#0b1220; --card:#111a2e; --text:#eaf1ff; --muted:#9eb0d1; --accent:#4f8cff; --accent2:#34d399; --line:#223358; }
+    *{box-sizing:border-box} body{margin:0;font-family:Segoe UI,Arial,sans-serif;background:radial-gradient(circle at top,#13244a,#0b1220 60%);color:var(--text)}
+    .wrap{max-width:1100px;margin:0 auto;padding:24px}
+    .nav{display:flex;justify-content:space-between;align-items:center;padding:10px 0}
+    .logo{display:flex;gap:10px;align-items:center;font-weight:700}
+    .logo-badge{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:grid;place-items:center;color:#fff}
+    .btn{border:0;padding:10px 16px;border-radius:10px;cursor:pointer;font-weight:600}
+    .btn-primary{background:var(--accent);color:#fff}.btn-ghost{background:transparent;border:1px solid var(--line);color:var(--text)}
+    .hero{display:grid;grid-template-columns:1.1fr .9fr;gap:24px;margin-top:24px}
+    .card{background:rgba(17,26,46,.82);border:1px solid var(--line);border-radius:16px;padding:24px}
+    .title{font-size:36px;line-height:1.1;margin:0 0 12px}.sub{color:var(--muted);line-height:1.6}
+    .features{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:18px}
+    .f{background:#0f1830;border:1px solid var(--line);border-radius:12px;padding:14px}
+    .f h4{margin:0 0 8px}.f p{margin:0;color:var(--muted);font-size:14px}
+    .actions{display:flex;gap:12px;margin-top:18px}
+    @media (max-width:900px){.hero{grid-template-columns:1fr}.features{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="nav">
+      <div class="logo"><div class="logo-badge">HG</div><span>Hand Gesture PC Control</span></div>
+      <div>
+        <button class="btn btn-ghost" onclick="location.href='/login'">Login</button>
+        <button class="btn btn-primary" onclick="location.href='/register'">Register</button>
+      </div>
+    </div>
+
+    <section class="hero">
+      <div class="card">
+        <h1 class="title">Control Your Computer with Hand Gestures</h1>
+        <p class="sub">A real-time gesture interface powered by Python, OpenCV, MediaPipe and PyAutoGUI. Launch from localhost, authenticate users, and start camera-based PC control from the dashboard.</p>
+        <div class="actions">
+          <button class="btn btn-primary" onclick="location.href='/login'">Get Started</button>
+          <button class="btn btn-ghost" onclick="location.href='/loading'">Dashboard</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Core Features</h3>
+        <div class="features">
+          <div class="f"><h4>Cursor Control</h4><p>Index finger position moves mouse smoothly.</p></div>
+          <div class="f"><h4>Pinch Clicks</h4><p>Thumb-index left click, thumb-middle right click.</p></div>
+          <div class="f"><h4>Scroll + System</h4><p>Two-finger scroll, open palm toggle, fist minimize.</p></div>
+          <div class="f"><h4>Secure Login</h4><p>MongoDB-backed auth and login history tracking.</p></div>
+        </div>
+      </div>
+    </section>
+  </div>
+</body>
+</html>

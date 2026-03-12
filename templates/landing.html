@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% block title %}ControlPanel | Premium Access{% endblock %}
+{% block shell_class %}landing-shell{% endblock %}
+{% block content %}
+<section class="hero reveal">
+    <div class="hero-copy">
+        <p class="eyebrow">Premium Workflow OS</p>
+        <h1>Secure team operations in one elegant control center.</h1>
+        <p class="subtitle">Modern auth, role-based control, and actionable system visibility with a polished SaaS UX.</p>
+        <div class="cta-row">
+            <a href="{{ url_for('auth.register') }}" class="btn btn-primary">Start Free</a>
+            <a href="{{ url_for('auth.login') }}" class="btn btn-ghost">Sign In</a>
+        </div>
+    </div>
+    <div class="hero-card floaty">
+        <div class="stat-grid">
+            <article>
+                <h3>99.99%</h3>
+                <p>Session integrity</p>
+            </article>
+            <article>
+                <h3>RBAC</h3>
+                <p>Admin + user roles</p>
+            </article>
+            <article>
+                <h3>CSRF</h3>
+                <p>Request protection</p>
+            </article>
+            <article>
+                <h3>SQLite</h3>
+                <p>Reliable local data</p>
+            </article>
+        </div>
+    </div>
+</section>
+
+<section class="feature-row reveal delay-1">
+    <article class="feature-card">
+        <h3>Authentication done right</h3>
+        <p>Flask-Login sessions with hashed passwords and secure cookies.</p>
+    </article>
+    <article class="feature-card">
+        <h3>Admin observability</h3>
+        <p>View users, promote admins, remove accounts, and review system logs.</p>
+    </article>
+    <article class="feature-card">
+        <h3>Modern responsive UX</h3>
+        <p>Animated, mobile-ready interface with dark and light themes.</p>
+    </article>
+</section>
+{% endblock %}
